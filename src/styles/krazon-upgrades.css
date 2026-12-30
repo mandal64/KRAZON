@@ -1,0 +1,365 @@
+/* KRAZON Yeni Sistemler CSS — Temiz, !important kullanmadan */
+
+/* =====================================================
+   ANA MENÜ ANİMASYONLARI VE HARİTA SEÇİCİ V4
+   ===================================================== */
+@keyframes kzFloatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes kzGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.35), 0 10px 28px rgba(255, 90, 31, 0.25); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 90, 31, 0), 0 14px 36px rgba(255, 90, 31, 0.48); }
+}
+
+@keyframes kzShimmer {
+  0% { background-position: -180% 0; }
+  100% { background-position: 180% 0; }
+}
+
+@keyframes kzSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes kzArcSpin {
+  0%, 100% { transform: rotate(-6deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.04); }
+}
+
+#scrTitle.enter .kz-hero-eyebrow {
+  background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(184,255,44,0.18), rgba(255,255,255,0.06));
+  background-size: 220% 100%;
+  animation: kzShimmer 4.5s linear infinite, kzSlideUp 0.55s ease both;
+}
+
+#scrTitle.enter .kz-arc-mark {
+  animation: kzArcSpin 3.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+#scrTitle.enter .kz-hero-logo-row {
+  animation: kzFloatSlow 4.2s ease-in-out infinite;
+}
+
+#scrTitle.enter .kz-rail-btn {
+  animation: kzSlideUp 0.45s ease both;
+}
+#scrTitle.enter .kz-rail-btn:nth-child(2) { animation-delay: 0.06s; }
+#scrTitle.enter .kz-rail-btn:nth-child(3) { animation-delay: 0.12s; }
+#scrTitle.enter .kz-rail-btn:nth-child(4) { animation-delay: 0.18s; }
+#scrTitle.enter .kz-rail-btn:nth-child(5) { animation-delay: 0.24s; }
+
+#scrTitle .kz-rail-btn {
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+#scrTitle .kz-rail-btn:hover {
+  transform: translateX(4px) scale(1.04);
+}
+
+#scrTitle .kz-launch-btn {
+  position: relative;
+  overflow: hidden;
+  animation: kzGlowPulse 2.8s ease-in-out infinite;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+#scrTitle .kz-launch-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%);
+  background-size: 220% 100%;
+  animation: kzShimmer 3.2s linear infinite;
+  pointer-events: none;
+}
+#scrTitle .kz-launch-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+}
+
+#scrTitle .kz-bottom-dock {
+  animation: kzSlideUp 0.6s ease 0.12s both;
+}
+
+/* Ana menüdeki harita seçim butonları — her ekran boyutunda görünür ve sarmalanır */
+#scrTitle .kz-spot-picker {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#scrTitle .kz-spot-picker .spots {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  overflow: visible !important;
+  gap: 6px !important;
+  min-height: 36px;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#scrTitle .kz-bottom-dock {
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 25;
+}
+#scrTitle .kz-spot-picker .spot {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 16, 22, 0.72);
+  color: rgba(241, 240, 236, 0.85);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+#scrTitle .kz-spot-picker .spot:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 90, 31, 0.7);
+  color: #FFFFFF;
+}
+#scrTitle .kz-spot-picker .spot[aria-pressed="true"],
+#scrTitle .kz-spot-picker .spot.on {
+  background: linear-gradient(135deg, #FF5A1F, #FF8A2B);
+  border-color: #FF8A2B;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(255, 90, 31, 0.35);
+}
+
+/* Duraklatma menüsünde aktif Pratik butonu */
+#bPausePractice.active {
+  border-color: #B8FF2C;
+  color: #B8FF2C;
+}
+
+/* Sürüş sonu telemetri grafiği (#endGraph) */
+#scrEnd #endGraph {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  aspect-ratio: 560 / 190;
+  margin: 12px auto 6px;
+  border-radius: 12px;
+  background: rgba(10, 12, 18, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Ayarlar: hava durumu segmented kontrol */
+#segWeather {
+  flex-wrap: wrap;
+}
+
+/* Kombo keşif bildirimi */
+.kz-combo-toast {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translate(-50%, -18px) scale(0.94);
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 220px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  background: rgba(12, 14, 20, 0.92);
+  border: 1px solid rgba(184, 255, 44, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  text-align: center;
+}
+.kz-combo-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.kz-ct-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #B8FF2C;
+}
+.kz-ct-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.kz-ct-seq {
+  font-size: 12px;
+  color: rgba(241, 240, 236, 0.78);
+}
+.kz-ct-pts {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FF5A1F;
+}
+
+/* Pratik modu HUD paneli */
+.kz-practice-hud {
+  position: fixed;
+  top: 78px;
+  right: 16px;
+  z-index: 80;
+  width: 210px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(10, 12, 18, 0.84);
+  border: 1px solid rgba(184, 255, 44, 0.35);
+  backdrop-filter: blur(8px);
+  color: #F1F0EC;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kz-pr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kz-pr-badge {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #0B0D12;
+  background: #B8FF2C;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.kz-pr-close {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.kz-pr-speeds {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.kz-pr-speeds button {
+  padding: 4px 0;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F1F0EC;
+  cursor: pointer;
+}
+.kz-pr-speeds button[aria-pressed="true"] {
+  background: #FF5A1F;
+  border-color: #FF5A1F;
+  color: #FFFFFF;
+}
+.kz-pr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kz-pr-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  color: rgba(241, 240, 236, 0.74);
+}
+.kz-pr-item i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+.kz-pr-item.done {
+  color: #B8FF2C;
+}
+.kz-pr-item.done i {
+  background: #B8FF2C;
+  border-color: #B8FF2C;
+}
+.kz-pr-reset {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kz-pr-reset kbd {
+  font-size: 10px;
+  opacity: 0.8;
+  margin-left: 4px;
+}
+
+/* Replay arayüzü */
+.kz-replay-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 120;
+}
+.kz-replay-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 125;
+  width: min(560px, calc(100vw - 28px));
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(10, 12, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kz-rp-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kz-rp-row input[type="range"] {
+  flex: 1;
+  accent-color: #FF5A1F;
+}
+.kz-rp-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(241, 240, 236, 0.85);
+  min-width: 78px;
+  text-align: right;
+}
+.kz-rp-speeds {
+  display: flex;
+  gap: 6px;
+  margin-right: auto;
+}
+.kz-rp-speeds button,
+.kz-rp-btn {
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kz-rp-speeds button[aria-pressed="true"],
+.kz-rp-btn.primary {
+  background: #FF5A1F;
+  border-color: #FF5A1F;
+}
