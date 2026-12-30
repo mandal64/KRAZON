@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0A0A0C">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="KRAZON — Dengeni kur, sınırlarını zorla ve kendi tarzınla sür.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>KRAZON — Akrobasi Sürüşü</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Kaushan+Script&display=swap">
+  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="stylesheet" href="src/responsive/adaptive-ui.css">
+  <link rel="stylesheet" href="src/styles/ui-v2-redesign.css">
+  <link rel="stylesheet" href="src/ui/krazon-hud-v2.css">
+  <link rel="stylesheet" href="src/styles/krazon-upgrades.css">
+  <link rel="stylesheet" href="src/styles/auto-mobile.css">
+</head>
+
+<body>
+<div id="app">
+
+  <!-- OYUN TUVALİ -->
+  <canvas id="cv" aria-label="KRAZON oyun alanı">
+    Tarayıcınız HTML5 Canvas desteklemiyor.
+  </canvas>
+
+  <!-- OYUN İÇİ UI TEMİZLENDİ: Çekirdek JS hata vermesin diye görünmez boş yer tutucular -->
+  <div id="hud" hidden aria-hidden="true" style="display:none !important">
+    <div id="hScore"><span id="score">0</span></div>
+    <div id="hFlow"><span id="mult">×1</span><i id="flowfill"></i></div>
+    <div id="hFeed"></div>
+    <div id="hWheelie"><span id="wdist">0</span><span id="wbest">0</span></div>
+    <div id="hSpeed"><span id="speed">0</span><span id="speedunit">mph</span></div>
+    <div id="hDash"><div class="dwrap"></div></div>
+    <div id="hGauge"><canvas id="gauge" width="1" height="1"></canvas></div>
+    <div id="windchip" hidden></div>
+    <div id="tut" hidden></div>
+    <div id="pcStuntGuide" hidden></div>
+    <button id="adminModeBtn" hidden></button>
+    <button id="pauseBtn" hidden></button>
+  </div>
+  <div id="hudBar" hidden aria-hidden="true" style="display:none !important">
+    <span id="hudTip"></span>
+    <span id="hudSzWrap" hidden><b id="hudSzName"></b><input id="hudSize" type="range" value="100"><output id="hudSzVal"></output></span>
+    <button id="hudReset" hidden></button>
+    <button id="hudDone" hidden></button>
+  </div>
+  <div id="touch" hidden aria-hidden="true" style="display:none !important">
+    <div id="tBrake"></div><div id="tPop"></div><div id="tStand"></div><div id="tKnee"></div>
+    <div id="tOne"></div><div id="tSide"></div><div id="tCross"></div><div id="tSwitch"></div>
+    <div id="tFob"></div><div id="tSurf"></div><div id="tTC"></div><div id="tLH"></div>
+    <div id="tNH"></div><div id="tGas"><div id="tGasFill"></div></div>
+  </div>
+
+  <!-- ANA MENÜ V3 (DİKEY NAVİGASYON RAYI + ALT PANORAMİK FIRLATMA ÇUBUĞU) -->
+  <section id="scrTitle" class="screen" aria-label="Ana menü">
+
+    <!-- Sol Dikey Navigasyon Rayı -->
+    <aside class="kz-rail" aria-label="Ana gezinme">
+      <div class="kz-rail-brand" aria-hidden="true">K</div>
+
+      <nav class="kz-rail-nav">
+        <button class="kz-rail-btn kz-rail-accent" id="bGarage" type="button" title="Garaj">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3V10z"/><path d="M9 20v-6h6v6"/></svg>
+          <span class="rlbl">Garaj</span>
+        </button>
+        <button class="kz-rail-btn" id="bPractice" type="button" title="Pratik Modu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="rlbl">Pratik</span>
+        </button>
+        <button class="kz-rail-btn" id="bMissions" type="button" title="Günlük Görevler">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="rlbl">Görevler</span>
+        </button>
+        <button class="kz-rail-btn" id="bSet" type="button" title="Ayarlar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 1 1 0 4h-.09c-.65.07-1.16.49-1.51 1.09z"/></svg>
+          <span class="rlbl">Ayarlar</span>
+        </button>
+        <button class="kz-rail-btn" id="bHelp" type="button" title="Nasıl Sürülür">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span class="rlbl">Rehber</span>
+        </button>
+      </nav>
+
+      <div class="kz-rail-foot" aria-hidden="true">
+        <span class="kz-clock" id="kzClock">--:--</span>
+        <span class="kz-ver">V3</span>
+      </div>
+    </aside>
+
+    <!-- Üst Telemetri Şeridi -->
+    <header class="kz-topbar">
+      <div class="kz-session-pill">
+        <span class="kz-live-dot" aria-hidden="true"></span>
+        <span>SOKAK AKROBASİ SERİSİ // CANLI</span>
+      </div>
+      <div class="kz-bento-stats">
+        <div class="kz-stat-tile">
+          <span>Bakiye</span>
+          <b class="cashv" id="tCash">$0</b>
+        </div>
+        <div class="kz-stat-tile">
+          <span>En İyi Skor</span>
+          <b id="tBestS">0</b>
+        </div>
+        <div class="kz-stat-tile">
+          <span>En Uzun Tek Teker</span>
+          <b id="tBestW">0 ft</b>
+        </div>
+      </div>
+    </header>
+
+    <!-- Orta Panoramik Marka Alanı -->
+    <div class="kz-hero">
+      <span class="kz-hero-eyebrow"><i></i>DENGE · HIZ · STİL</span>
+      <div class="kz-hero-logo-row">
+        <svg class="kz-arc-mark" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="5"/>
+          <path d="M16 58 A34 34 0 1 1 64 58" fill="none" stroke="#FF5A1F" stroke-width="5" stroke-linecap="round"/>
+          <path d="M24 54 A24 24 0 0 1 56 26" fill="none" stroke="#B8FF2C" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="40" y1="40" x2="58" y2="23" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="4.5" fill="#FF5A1F"/>
+        </svg>
+        <h1 class="logo" aria-label="KRAZON">
+          <span class="ln" data-split>KRAZON</span>
+        </h1>
+      </div>
+      <p class="kz-hero-tagline">Motosiklet, E-Scooter ve BMX için ağırlaştırılmış denge fiziği, özel animasyonlar ve sokak akrobasi arenası.</p>
+      <div class="kz-hero-specs">
+        <span class="kz-chip"><b>13</b>ARAÇ</span>
+        <span class="kz-chip"><b>7</b>BÖLGE</span>
+        <span class="kz-chip"><b>10+</b>AKROBASİ</span>
+        <span class="kz-chip kz-chip-lime"><b>V4</b>FİZİK</span>
+      </div>
+      <div class="kz-hero-controls" aria-label="Hızlı kontroller">
+        <span><kbd>D</kbd> Gaz</span>
+        <span><kbd>A</kbd> Fren</span>
+        <span><kbd>Space</kbd> Ön Kaldır</span>
+        <span><kbd>W</kbd>/<kbd>S</kbd> Poz</span>
+        <span><kbd>Esc</kbd> Menü</span>
+      </div>
+    </div>
+
+    <!-- Alt Panoramik Komut Çubuğu -->
+    <footer class="kz-bottom-dock">
+      <div class="kz-active-loadout">
+        <span class="kz-mini-lbl">Aktif Kurulum</span>
+        <b class="kz-loadout-bike" id="tBike">Hornet X</b>
+        <span class="kz-loadout-spot" id="tSpot">Sahil Bulvarı</span>
+      </div>
+
+      <div class="kz-spot-picker">
+        <span class="kz-mini-lbl">Bölge Seçimi</span>
+        <div class="spots" id="spots"></div>
+      </div>
+
+      <button class="kz-launch-btn" id="bFree" type="button">
+        <span class="kz-launch-txt">
+          <small>SERBEST SÜRÜŞ</small>
+          <b>GAZLA VE BAŞLA</b>
+        </span>
+        <span class="kz-launch-key">ENTER</span>
+      </button>
+    </footer>
+
+  </section>
+
+  <!-- GARAJ -->
+  <section id="garage" hidden aria-label="Garaj">
+    <div class="ghead">
+      <div class="gname" id="gName">
+        <b id="gNameB">Hornet X</b>
+        <span id="gNameS"></span>
+      </div>
+
+      <div id="mech" hidden role="status">
+        <span id="mechTxt"></span>
+      </div>
+
+      <div class="gright">
+        <span class="cashchip" id="gCash">$0</span>
+        <button class="btn small primary" id="gRide">Sür</button>
+      </div>
+    </div>
+
+    <aside class="gpanel" aria-label="Garaj seçenekleri">
+      <div class="gtabs" role="tablist">
+        <button class="gtab" role="tab" data-tab="bikes" aria-selected="true">
+          Motorlar
+        </button>
+        <button class="gtab" role="tab" data-tab="mods" aria-selected="false">
+          Parçalar
+        </button>
+        <button class="gtab" role="tab" data-tab="paint" aria-selected="false">
+          Boya
+        </button>
+        <button class="gtab" role="tab" data-tab="rider" aria-selected="false">
+          Sürücü
+        </button>
+        <button class="gtab" role="tab" data-tab="flags" aria-selected="false">
+          Bayraklar
+        </button>
+      </div>
+
+      <div class="gbody" id="gBody"></div>
+
+      <div class="gfoot">
+        <button class="btn small" id="gDyno">🔥 Dyno Testi</button>
+        <button class="btn small" id="gRand">Rastgele boya</button>
+        <button class="btn small" id="gReset">Fabrika boyası</button>
+        <button class="btn small primary" id="gBack">Kaydet ve çık</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="scrSet" class="screen panel-wrap" hidden aria-label="Ayarlar">
+    <div class="panel">
+
+      <h2>Ayarlar</h2>
+
+      <div class="setnav">
+        <button class="navitem" id="bCredits">
+          <b>Yapımcılar</b>
+          <span>Oyunu kim geliştirdi</span>
+        </button>
+      </div>
+
+      <div class="set">
+
+        <span>En iyi sürüş hayaleti</span>
+        <div class="seg" id="segGhost">
+          <button data-v="on">Göster</button>
+          <button data-v="off">Gizle</button>
+        </div>
+
+        <span>Birimler</span>
+        <div class="seg" id="segUnits">
+          <button data-v="imperial">mph ve fit</button>
+          <button data-v="metric">km/sa ve metre</button>
+        </div>
+
+        <span>Grafikler</span>
+        <div class="seg" id="segQual">
+          <button data-v="high">Yüksek</button>
+          <button data-v="low">Akıcı</button>
+        </div>
+
+        <label for="rSfx">Motor sesi</label>
+        <input id="rSfx" type="range" min="0" max="1" step="0.05">
+
+        <label for="rMus">Müzik</label>
+        <input id="rMus" type="range" min="0" max="1" step="0.05">
+
+        <span>Kamera</span>
+        <div class="seg" id="segCam">
+          <button data-v="normal">Normal</button>
+          <button data-v="back">Arkadan</button>
+        </div>
+
+        <label for="rHold">Gaz hassasiyeti</label>
+        <input id="rHold" type="range" min="0" max="100" step="5">
+
+        <span>Hava durumu</span>
+        <div class="seg" id="segWeather">
+          <button data-v="auto">Otomatik</button>
+          <button data-v="clear">Açık</button>
+          <button data-v="rain">Yağmur</button>
+          <button data-v="hrain">Fırtına</button>
+          <button data-v="fog">Sis</button>
+          <button data-v="snow">Kar</button>
+        </div>
+
+        <span>Günün saati</span>
+        <div class="seg" id="segTod">
+          <button data-v="auto">Otomatik</button>
+          <button data-v="manual">Özel</button>
+        </div>
+
+        <label for="rTod">Saat seçimi</label>
+        <input id="rTod" type="range" min="0" max="100" step="5">
+
+        <span>Sürüş desteği</span>
+        <div class="seg" id="segAssist">
+          <button data-v="rookie">Çaylak</button>
+          <button data-v="pro">Pro</button>
+        </div>
+
+        <span>Dokunmatik kontroller</span>
+        <div class="seg" id="segTouchMode">
+          <button data-v="tap">Dokun</button>
+          <button data-v="hold">Basılı tut</button>
+        </div>
+
+        <span>Çevrimiçi isimler</span>
+        <div class="seg" id="segFakeOnline">
+          <button data-v="off">Gizle</button>
+          <button data-v="on">Göster</button>
+        </div>
+
+        <span class="touch-only">Kontrol düzeni</span>
+        <div class="seg touch-only" id="segTouchLayout">
+          <button data-v="left">Sol el</button>
+          <button data-v="right">Sağ el</button>
+        </div>
+
+        <span>HUD düzeni</span>
+        <div class="setact">
+          <button class="btn small" id="bHud">HUD özelleştir</button>
+        </div>
+
+        <span>Admin Modu</span>
+        <div class="setact">
+          <button class="btn small" id="bAdminMode">Admin Modu: Kapalı</button>
+        </div>
+
+      </div>
+
+      <div class="row">
+        <button class="btn primary" data-back>Tamam</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ADMIN MODU ŞİFRE MODALI -->
+  <section id="adminPassModal" class="screen panel-wrap" hidden aria-label="Admin modu şifre girişi">
+    <div class="panel admin-pass-panel">
+      <h2>Admin Modu</h2>
+      <p>Admin modunu açmak için şifreyi girin.</p>
+      <input id="adminPassInput" class="admin-pass-input" type="password" inputmode="numeric" maxlength="10" placeholder="Şifre" autocomplete="off">
+      <p id="adminPassErr" class="admin-pass-err" hidden></p>
+      <div class="row">
+        <button class="btn primary" id="adminPassOk">Onayla</button>
+        <button class="btn ghost" id="adminPassCancel">İptal</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- YAPIMCILAR -->
+  <section id="scrCredits" class="screen panel-wrap" hidden aria-label="Yapımcılar">
+    <div class="panel">
+
+      <h2>Yapımcılar</h2>
+
+      <div class="credits">
+        <p class="crrole">Yapımcı ve Sahibi</p>
+        <p class="crname">Ali Valiyev tarafından geliştirildi ve sahiplenildi</p>
+        <p class="crsub">TikTok · @valiyev.19</p>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="bCreditsBack">Geri</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- NASIL SÜRÜLÜR V3 (3 GRUPLU GÖRSEL TUŞ HARİTASI) -->
+  <section id="scrHelp" class="screen panel-wrap" hidden aria-label="Nasıl sürülür">
+    <div class="panel">
+
+      <h2>Kontrol ve Akrobasi Rehberi</h2>
+
+      <p>
+        Tek teker (wheelie), gaz ve yerçekimi dengesidir. İbreyi üstteki göstergede beyaz bölgede tut,
+        kombo çarpanını büyüt ve yüksek puan topla.
+      </p>
+
+      <div class="kz-keymap-grid">
+        <div class="kz-keygroup">
+          <h3>Temel Sürüş</h3>
+          <div class="kz-keyrow"><span>Gaz</span><span><kbd>D</kbd> <kbd>→</kbd></span></div>
+          <div class="kz-keyrow"><span>Fren / Denge</span><span><kbd>A</kbd> <kbd>←</kbd></span></div>
+          <div class="kz-keyrow"><span>Önü Kaldır (Pop)</span><kbd>Space</kbd></div>
+          <div class="kz-keyrow"><span>Çekiş Kontrolü (TC)</span><kbd>T</kbd></div>
+        </div>
+
+        <div class="kz-keygroup">
+          <h3>Akrobasi Pozları</h3>
+          <div class="kz-keyrow"><span>Sele Üstü</span><kbd>W</kbd></div>
+          <div class="kz-keyrow"><span>Diz Kır</span><kbd>S</kbd></div>
+          <div class="kz-keyrow"><span>Tek El</span><kbd>E</kbd></div>
+          <div class="kz-keyrow"><span>Yan Oturuş</span><kbd>F</kbd></div>
+          <div class="kz-keyrow"><span>Çapraz</span><kbd>C</kbd></div>
+          <div class="kz-keyrow"><span>Değiştir</span><kbd>X</kbd></div>
+          <div class="kz-keyrow"><span>Ayak Gidona</span><kbd>V</kbd></div>
+          <div class="kz-keyrow"><span>Sörf (Bike Surf)</span><kbd>G</kbd></div>
+        </div>
+
+        <div class="kz-keygroup">
+          <h3>Eller &amp; Sistem</h3>
+          <div class="kz-keyrow"><span>Fren Eli (Sol El)</span><kbd>Q</kbd></div>
+          <div class="kz-keyrow"><span>Eller Serbest (Oyunda)</span><kbd>R</kbd></div>
+          <div class="kz-keyrow"><span>Yeniden Başlat (Bitişte)</span><kbd>R</kbd></div>
+          <div class="kz-keyrow"><span>Sesi Kapat / Aç</span><kbd>M</kbd></div>
+          <div class="kz-keyrow"><span>Duraklat</span><span><kbd>Esc</kbd> <kbd>P</kbd></span></div>
+        </div>
+      </div>
+
+      <p class="tip">
+        İpucu: Tek tekerde arka freni hafifçe yoklamak, ters dönmeden denge noktasını bulmanı sağlar.
+      </p>
+
+      <div class="row">
+        <button class="btn primary" data-back>Anladım</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- GELİŞMİŞ DURAKLATMA MENÜSÜ (ESC) -->
+  <section id="scrPause" class="kmini-overlay kz-pause-v4" hidden aria-label="Duraklatma Menüsü">
+    <div class="kmini-card kz-pause-card">
+      <div class="kz-pause-top">
+        <span class="kmini-badge pause"><i class="kz-pause-dot"></i>DURAKLATILDI</span>
+        <span class="kz-pause-esc"><kbd>ESC</kbd> DEVAM</span>
+      </div>
+      <h2 class="kmini-title kz-pause-title">OYUN DURDU</h2>
+      <p class="kmini-sub kz-pause-sub">Sürüşe devam etmek, yeniden başlamak veya ayarları değiştirmek için seç.</p>
+
+      <div class="kz-pause-keys" aria-label="Kontrol hatırlatması">
+        <span><kbd>D</kbd>/<kbd>→</kbd> Gaz</span>
+        <span><kbd>A</kbd>/<kbd>←</kbd> Fren</span>
+        <span><kbd>Space</kbd> Ön Kaldır</span>
+        <span><kbd>W</kbd>/<kbd>S</kbd> Poz</span>
+        <span><kbd>E</kbd>/<kbd>Q</kbd>/<kbd>R</kbd> Eller</span>
+        <span><kbd>M</kbd> Ses</span>
+      </div>
+
+      <div class="kmini-btns kz-pause-btns">
+        <button id="bResume" class="kmini-btn primary kz-pbtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Devam Et</span>
+        </button>
+        <div class="kz-pause-row">
+          <button id="bRestart" class="kmini-btn kz-pbtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Tekrar Başla</span>
+          </button>
+          <button id="bPSet" class="kmini-btn kz-pbtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 1 1 0 4h-.09c-.65.07-1.16.49-1.51 1.09z"/></svg>
+            <span>Ayarlar</span>
+          </button>
+        </div>
+        <button id="bPausePractice" class="kmini-btn kz-pbtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Pratik Modu (Ağır Çekim)</span>
+        </button>
+        <button id="bRideOut" class="kmini-btn kz-pbtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Grup Sürüşüne Katıl</span>
+        </button>
+        <button id="bQuit" class="kmini-btn danger kz-pbtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Ana Menü</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KÜÇÜK KAYBETTİN MENÜSÜ -->
+  <section id="scrEnd" class="kmini-overlay" hidden aria-label="Kaybettin Menüsü">
+    <div class="kmini-card">
+      <div class="kmini-badge lost">KAYBETTİN</div>
+      <h2 id="endTitle" class="kmini-title">Ters döndün</h2>
+      <div class="kmini-stats">
+        <div class="kmini-stat">
+          <span id="endStat" class="kmini-stat-val">0<small>puan</small></span>
+        </div>
+        <div class="kmini-stat cash">
+          <span class="kmini-stat-lbl">KAZANÇ</span>
+          <span id="endCash" class="kmini-stat-val">+$0</span>
+        </div>
+      </div>
+      <span id="endStamp" class="kmini-stamp" hidden>YENİ REKOR</span>
+      <p id="endSub" hidden></p>
+      <canvas id="endGraph" width="560" height="190" aria-label="Son 5 saniye: açı, gaz ve fren grafiği"></canvas>
+      <p id="endTip" hidden></p>
+      <div class="kmini-btns">
+        <button id="bAgain" class="kmini-btn primary" type="button">Tekrar Dene</button>
+        <button id="bEndReplay" class="kmini-btn" type="button" hidden>Tekrar İzle</button>
+        <button id="bEndGarage" class="kmini-btn" type="button">Garaj</button>
+        <button id="bMenu" class="kmini-btn danger" type="button">Ana Menü</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- GEÇİŞ / EKRAN DÖNDÜRME UYARISI -->
+<div id="wipe" aria-hidden="true">
+  <i></i><i></i><i></i>
+</div>
+
+<div id="rotate" role="status">
+  <i></i>
+  <span>Cihazınızı yatay konuma çevirin</span>
+</div>
+
+<!-- OYUN BETİKLERİ -->
+<script data-sg src="src/anticheat/stunt-guard.js"></script>
+<script data-sg src="src/bikes/bikes-registry.js"></script>
+  <script data-sg src="src/bikes/lbx.js"></script>
+  <script data-sg src="src/bikes/tal.js"></script>
+  <script data-sg src="src/bikes/ub.js"></script>
+  <script data-sg src="src/bikes/varg.js"></script>
+  <script data-sg src="src/bikes/tut.js"></script>
+  <script data-sg src="src/bikes/eride.js"></script>
+  <script data-sg src="src/bikes/etm.js"></script>
+  <script data-sg src="src/bikes/zoma.js"></script>
+  <script data-sg src="src/bikes/rogue.js"></script>
+  <script data-sg src="src/bikes/ktm450.js"></script>
+  <script data-sg src="src/bikes/r1m.js"></script>
+  <script data-sg src="src/bikes/escooter.js"></script>
+  <script data-sg src="src/bikes/bmx.js"></script>
+  <script data-sg src="src/entities/bike-catalog.js"></script>
+<script data-sg src="src/save/game-save.js"></script>
+<script data-sg src="src/ui/save-storage.js"></script>
+<script data-sg src="src/ui/input-handler.js"></script>
+<script data-sg src="src/core/bike-physics.js"></script>
+<script data-sg src="src/entities/npc-and-ghost.js"></script>
+<script data-sg src="src/world/stage-environments.js"></script>
+<script data-sg src="src/world/bike-renderer.js"></script>
+<script data-sg src="assets/ub-spritesheet-data.js"></script>
+<script data-sg src="assets/lbx-spritesheet-data.js"></script>
+<script data-sg src="assets/tal-spritesheet-data.js"></script>
+<script data-sg src="assets/varg-spritesheet-data.js"></script>
+<script data-sg src="assets/tut-spritesheet-data.js"></script>
+<script data-sg src="assets/eride-spritesheet-data.js"></script>
+<script data-sg src="assets/etm-spritesheet-data.js"></script>
+<script data-sg src="assets/ktm450-spritesheet-data.js"></script>
+<script data-sg src="assets/r1m-spritesheet-data.js"></script>
+<script data-sg src="assets/zoma-spritesheet-data.js"></script>
+<script data-sg src="assets/rogue-spritesheet-data.js"></script>
+<script data-sg src="assets/escooter-spritesheet-data.js"></script>
+<script data-sg src="assets/bmx-spritesheet-data.js"></script>
+<script data-sg src="src/world/ub-sprite-renderer.js"></script>
+<script data-sg src="src/entities/rider-renderer.js"></script>
+<script data-sg src="src/world/audio-engine.js"></script>
+<script data-sg src="src/ui/menus-and-garage.js"></script>
+<script data-sg src="src/ui/ui-v2-shell.js"></script>
+<script data-sg src="src/core/game-loop.js"></script>
+<script data-sg src="src/responsive/adaptive-viewport.js"></script>
+  <script data-sg src="src/responsive/auto-mobile.js"></script>
+<script data-sg src="src/responsive/rider-enhancements.js"></script>
+<script data-sg src="src/responsive/rider-detail-v3.js"></script>
+<script data-sg src="src/world/stunt-overhaul.js"></script>
+  <script data-sg src="src/world/flags.js"></script>
+  <script data-sg src="src/world/missions.js"></script>
+  <script data-sg src="src/world/vfx-sfx-overhaul.js"></script>
+  <script data-sg src="src/world/admin-mode.js"></script>
+  <script data-sg src="src/world/motion-blur.js"></script>
+<script data-sg src="src/maps/maps-registry.js"></script>
+<script data-sg src="src/maps/beach.js"></script>
+<script data-sg src="src/maps/downtown.js"></script>
+<script data-sg src="src/maps/highway.js"></script>
+<script data-sg src="src/maps/docks.js"></script>
+<script data-sg src="src/maps/underpass.js"></script>
+<script data-sg src="src/maps/doku.js"></script>
+<script data-sg src="src/maps/sunset.js"></script>
+  <script data-sg src="src/maps/maps-detail-boost.js"></script>
+  <script data-sg src="src/world/realistic-road.js"></script>
+<script data-sg src="src/optimization/memory-pool.js"></script>
+<script data-sg src="src/optimization/render-cache.js"></script>
+<script data-sg src="src/optimization/frame-scheduler.js"></script>
+<script data-sg src="src/ui/clean-play.js"></script>
+<script data-sg src="src/ui/krazon-hud-v2.js"></script>
+<script data-sg src="src/world/weather-and-fx.js"></script>
+<script data-sg src="src/world/combo-discovery.js"></script>
+<script data-sg src="src/world/practice-mode.js"></script>
+<script data-sg src="src/world/replay-system.js"></script>
+<script data-sg src="src/world/helmet-ragdoll-fx.js"></script>
+<script data-sg src="src/optimization/opt-bootstrap.js"></script>
+
+</body>
+</html>
